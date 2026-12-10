@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Root Cause Coach</title>
+<meta name="claude:search" content="A free, private coaching app that walks you through the 5 Whys method to find the real cause of a problem, one question per screen, then gives a clear action plan with one focus task, a 7-day plan, obstacles and success signs. Answers can be typed or spoken. Deep teal frosted-glass interface with gold accents, made for phones. Also called a root cause analysis tool, problem solver or self-coaching app.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Root Cause">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#03201f">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%230b5d5a'/%3E%3Cstop offset='1' stop-color='%23d9b45a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='url(%23g)'/%3E%3Ctext x='32' y='43' font-family='Helvetica' font-weight='700' font-size='30' text-anchor='middle' fill='white'%3E5W%3C/text%3E%3C/svg%3E">
+<style>
+/* VOICE: calm, premium private coach; short plain sentences, one question at a time.
+   IDEA: a jewel-box of smoked teal glass with gold leaf edges, like a luxury watch face.
+   PICTURE: the live question card itself, with a gold 5-dot progress line of whys.
+   COLOUR and TYPE: deep teal #04282c ground, teal glass, gold #d9b45a accent; Playfair Display titles, SF system text.
+   LAYOUT: one centred column up to 620px, big tap targets, sticky bottom actions on phones. */
+:root{color-scheme:dark;
+--bg:#03201f;--ink:#f3f1ea;--mute:#a9c2bf;
+--glass:rgba(10,58,60,.46);--glass2:rgba(255,255,255,.055);
+--edge:rgba(233,201,122,.28);--line:rgba(255,255,255,.12);
+--blue:#e2bf68;--coral:#3fd2c0;--gold2:#b8862e;--ok:#5fd39a;
+--shadow:0 24px 70px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.12)}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.sky{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.sky i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.7}
+.sky i:nth-child(1){width:60vmax;height:60vmax;left:-18vmax;top:-20vmax;background:#0f6b66}
+.sky i:nth-child(2){width:50vmax;height:50vmax;right:-16vmax;top:10vh;background:#6b5420}
+.sky i:nth-child(3){width:46vmax;height:46vmax;left:10vw;bottom:-24vmax;background:#0a4d55}
+@media (prefers-reduced-motion:no-preference){.sky i{animation:drift 24s ease-in-out infinite alternate}.sky i:nth-child(2){animation-duration:30s}.sky i:nth-child(3){animation-duration:36s}}
+@keyframes drift{to{transform:translate(4vmax,3vmax) scale(1.08)}}
+main{position:relative;z-index:1;max-width:620px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 16px 120px}
+header{display:flex;align-items:center;gap:10px;padding:6px 4px 16px}
+.logo{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#0b5d5a,#073c3c);border:1px solid rgba(226,191,104,.6);display:grid;place-items:center;color:#e9c97a;font:700 15px 'Playfair Display',Georgia,serif;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+header b{font:600 19px 'Playfair Display',Georgia,serif;letter-spacing:.01em;color:#f3e4bd}
+header b{margin-right:auto}
+.card{position:relative;background:linear-gradient(160deg,rgba(18,84,84,.5),rgba(4,36,38,.55));-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);border:1px solid var(--edge);border-radius:28px;box-shadow:var(--shadow);padding:clamp(20px,5vw,32px)}
+.card::before{content:'';position:absolute;left:24px;right:24px;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(243,217,143,.9),transparent)}
+.in{animation:rise .38s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.985)}}
+@media (prefers-reduced-motion:reduce){.in{animation:none}}
+h1{font:700 clamp(34px,8.5vw,48px)/1.08 'Playfair Display',Georgia,serif;letter-spacing:-.01em;margin:0 0 14px;text-wrap:balance;background:linear-gradient(180deg,#fff6dc,#e2bf68);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font:700 clamp(26px,6.5vw,32px)/1.15 'Playfair Display',Georgia,serif;margin:0 0 12px;text-wrap:balance;color:#f7ecd0}
+h3{font-size:15px;margin:24px 0 8px;font-weight:650;color:#e2bf68;letter-spacing:.02em}
+p{margin:0 0 12px}.mute{color:var(--mute)}.small{font-size:14px}
+.step{font-size:14px;color:var(--mute);font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dots{display:flex;gap:6px}.dots span{width:9px;height:9px;border-radius:50%;background:var(--line);transition:background .3s}
+.dots span.on{background:var(--blue)}.dots span.now{background:var(--coral);transform:scale(1.3);box-shadow:0 0 10px var(--coral)}
+.quote{background:var(--glass2);border:1px solid var(--edge);border-radius:16px;padding:12px 14px;margin:6px 0 16px;color:var(--mute);font-size:15px}
+.quote q{color:var(--ink);font-style:italic}
+textarea,input{width:100%;font:inherit;font-size:17px;color:var(--ink);background:var(--glass2);border:1px solid var(--line);border-radius:16px;padding:14px 16px;outline:none;resize:vertical;transition:border-color .2s,box-shadow .2s}
+textarea{min-height:110px}
+textarea:focus,input:focus{border-color:var(--blue);box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 22%,transparent)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
+.chip{font:inherit;font-size:15px;color:var(--ink);background:var(--glass2);border:1px solid var(--edge);border-radius:999px;padding:9px 14px;min-height:40px;cursor:pointer;transition:transform .15s,background .2s}
+.chip:hover{transform:translateY(-1px);border-color:rgba(226,191,104,.6)}.chip.sel{background:linear-gradient(180deg,#f3d98f,#c99a3e);color:#1d1606;border-color:transparent}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;align-items:center}
+.btn{font:inherit;font-size:17px;font-weight:600;border:0;border-radius:14px;padding:13px 22px;min-height:50px;cursor:pointer;color:#1d1606;background:linear-gradient(180deg,#f3d98f,#d6aa4c 55%,#b8862e);box-shadow:0 8px 24px rgba(214,170,76,.3),inset 0 1px 0 rgba(255,255,255,.55);transition:transform .15s,opacity .2s}
+.btn:active{transform:scale(.97)}.btn:disabled{opacity:.4;cursor:default}
+.btn.ghost{background:var(--glass2);color:var(--ink);border:1px solid var(--edge);box-shadow:none}
+.btn.text{background:none;color:var(--blue);box-shadow:none;padding:13px 8px}
+.btn.grow{flex:1 1 160px}
+button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.chain{list-style:none;padding:0;margin:14px 0;position:relative}
+.chain li{position:relative;padding:10px 14px 10px 44px;margin-bottom:10px;background:var(--glass2);border:1px solid var(--edge);border-radius:16px}
+.chain li::before{content:attr(data-n);position:absolute;left:10px;top:10px;width:24px;height:24px;border-radius:50%;background:linear-gradient(180deg,#f3d98f,#c99a3e);color:#1d1606;font-size:12px;font-weight:700;display:grid;place-items:center}
+.chain li.root{border-color:var(--coral);background:color-mix(in srgb,var(--coral) 12%,var(--glass2))}
+.chain li.root::before{background:var(--coral)}
+.chain small{display:block;color:var(--mute);font-size:13px;font-weight:600}
+.one{border-radius:22px;padding:20px;margin:18px 0;color:#f7ecd0;background:linear-gradient(135deg,rgba(226,191,104,.22),rgba(15,107,102,.35));border:1px solid rgba(226,191,104,.55);box-shadow:0 14px 34px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.15)}
+.one small{color:#e2bf68;font-weight:700;font-size:13px;display:block;margin-bottom:6px;letter-spacing:.04em}
+.one b{font:700 22px/1.3 'Playfair Display',Georgia,serif;display:block;color:#fff6dc}
+ol.plan,ul.list{margin:0;padding-left:22px}ol.plan li,ul.list li{margin-bottom:8px}
+ol.plan li:first-child{font-weight:600}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.box{background:var(--glass2);border:1px solid var(--edge);border-radius:18px;padding:14px 16px}
+.box h3{margin-top:0}
+.obs{display:grid;gap:8px}.obs div{background:var(--glass2);border:1px solid var(--edge);border-radius:14px;padding:10px 14px}
+.obs b{display:block}
+.pro{border:1px solid var(--coral);background:color-mix(in srgb,var(--coral) 10%,transparent);border-radius:16px;padding:12px 14px;margin:14px 0}
+.pcard{font-size:14px;border-collapse:collapse;width:100%}
+.pcard td{padding:7px 0;border-bottom:1px solid var(--line);vertical-align:top}.pcard td:first-child{color:var(--mute);width:7.5em;font-weight:600}
+.hist{display:grid;gap:8px;margin-top:10px}
+.hitem{display:flex;gap:10px;align-items:center;background:var(--glass2);border:1px solid var(--edge);border-radius:16px;padding:10px 12px}
+.hitem button.open{flex:1;text-align:left;background:none;border:0;font:inherit;color:var(--ink);cursor:pointer;padding:4px}
+.hitem small{display:block;color:var(--mute);font-size:13px}
+.x{background:none;border:0;color:var(--mute);font-size:22px;width:44px;height:44px;border-radius:12px;cursor:pointer}
+.how{display:grid;gap:10px;margin:18px 0}.how div{display:flex;gap:12px;align-items:flex-start}
+.how span{flex:none;width:30px;height:30px;border-radius:10px;background:var(--glass2);border:1px solid var(--edge);display:grid;place-items:center;font-weight:700;color:var(--blue);font-size:14px}
+.toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%) translateY(120px);background:var(--glass);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid var(--edge);border-radius:999px;padding:12px 20px;box-shadow:var(--shadow);z-index:9;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .35s;opacity:0;font-weight:600;font-size:15px}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+.fld{position:relative}.fld.has textarea{padding-right:66px}
+.mic{position:absolute;right:10px;bottom:14px;width:48px;height:48px;border-radius:50%;border:0;cursor:pointer;display:grid;place-items:center;color:#1d1606;background:linear-gradient(180deg,#f3d98f,#c99a3e);box-shadow:0 6px 18px rgba(214,170,76,.35),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .15s}
+.mic:active{transform:scale(.94)}.mic svg{width:22px;height:22px}
+.mic.on{background:linear-gradient(180deg,#5fe3d2,#1aa898);color:#03201f}
+@media (prefers-reduced-motion:no-preference){.mic.on{animation:pulse 1.4s ease-out infinite}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(63,210,192,.6)}100%{box-shadow:0 0 0 16px rgba(63,210,192,0)}}
+.hint{font-size:13px;color:var(--mute);margin:8px 2px 0;display:flex;gap:6px;align-items:center}.lang{margin-left:auto;font:inherit;font-size:13px;color:var(--ink);background:var(--glass2);border:1px solid var(--edge);border-radius:10px;padding:6px 8px;min-height:34px}.lang option{color:#111}
+.hint{flex-wrap:wrap}.hint span{flex:1 1 auto}.hint svg{width:15px;height:15px;flex:none;color:#e2bf68}
+
+/* v3: highlighted whys, timeline chain, compact plan, share */
+.track{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:0 0 14px}
+.track b{font-size:12px;text-align:center;padding:7px 0;border-radius:10px;background:rgba(255,255,255,.06);color:var(--mute);font-weight:700;white-space:nowrap}
+.track b.done{background:rgba(63,210,192,.18);color:#3fd2c0}
+.track b.now{background:linear-gradient(180deg,#6ff0de,#1fb3a2);color:#03201f;box-shadow:0 0 16px rgba(63,210,192,.5)}
+.whytag{display:inline-flex;font-weight:800;font-size:13px;letter-spacing:.06em;color:#03201f;background:linear-gradient(180deg,#6ff0de,#1fb3a2);padding:6px 14px;border-radius:999px;margin-bottom:10px}
+.said{font-size:15px;color:var(--mute);border-left:3px solid #3fd2c0;padding:2px 0 2px 12px;margin:4px 0 16px}
+.said q{color:var(--ink);font-style:italic}
+.lbl{font-size:13px;color:var(--mute);font-weight:600;margin:16px 0 8px}
+.chips.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.chips.g2 .chip{border-radius:14px;padding:10px;min-height:52px;line-height:1.25;text-align:center}
+.tl{display:grid;margin:16px 0}
+.node{display:grid;grid-template-columns:78px minmax(0,1fr);gap:12px;align-items:start;position:relative;padding-bottom:12px}
+.node::after{content:'';position:absolute;left:38px;top:30px;bottom:0;width:2px;background:rgba(63,210,192,.35)}
+.node:last-child::after{display:none}
+.tag{font-size:12px;font-weight:800;text-align:center;padding:6px 0;border-radius:999px;background:linear-gradient(180deg,#6ff0de,#1fb3a2);color:#03201f;position:relative;z-index:1}
+.tag.p{background:rgba(255,255,255,.14);color:var(--ink)}
+.tag.r{background:linear-gradient(180deg,#f3d98f,#c99a3e);color:#1d1606}
+.node .tx{font-size:15px;background:rgba(255,255,255,.05);border-radius:14px;padding:8px 12px}
+.node.root .tx{border:1px solid #e2bf68;background:rgba(226,191,104,.12);color:#fff6dc;font-weight:600}
+.test{text-align:center;background:var(--glass2);border:1px solid var(--edge);border-radius:18px;padding:14px;margin:6px 0 12px}
+.mini{display:grid;gap:12px;background:var(--glass2);border:1px solid var(--edge);border-radius:18px;padding:14px}
+.mini div{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;align-items:start;font-size:15px}
+.mini em{font-style:normal;font-size:11px;font-weight:800;letter-spacing:.05em;color:#03201f;background:#3fd2c0;border-radius:8px;padding:5px 0;text-align:center}
+details.acc{background:var(--glass2);border:1px solid rgba(255,255,255,.1);border-radius:16px;margin-top:8px}
+details.acc summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:14px 16px;font-weight:650;min-height:50px}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc summary::after{content:'+';display:inline-block;color:#e2bf68;font-size:22px;line-height:1;transition:transform .2s}
+details.acc[open] summary::after{transform:rotate(45deg)}
+details.acc .in2{padding:0 16px 14px;font-size:15px}
+.shr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0 4px}
+.shr a,.shr button{display:grid;justify-items:center;gap:6px;font:inherit;font-size:12px;color:var(--mute);background:none;border:0;cursor:pointer;text-decoration:none;padding:4px 0}
+.shr i{width:54px;height:54px;border-radius:18px;display:grid;place-items:center;background:rgba(255,255,255,.08);border:1px solid rgba(226,191,104,.35);transition:transform .15s}
+.shr a:active i,.shr button:active i{transform:scale(.94)}
+.shr svg{width:24px;height:24px}
+.center{text-align:center}
+#copybox{display:none;margin-top:12px;min-height:200px;font-size:14px}
+footer{text-align:center;color:var(--mute);font-size:13px;margin-top:22px}
+@media(max-width:600px){.row.stick{position:sticky;bottom:10px;padding:10px;margin:18px -10px -10px;border-radius:20px;background:var(--glass);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}}
+</style>
+</head>
+<body>
+<div class="sky"><i></i><i></i><i></i></div>
+<main>
+  <header><div class="logo">5W</div><b>Root Cause Coach</b><button class="btn text" id="installBtn" type="button" hidden>Install</button><button class="btn text" id="homeBtn" type="button">Home</button></header>
+  <section id="app" aria-live="polite"></section>
+  <footer>Private by design: your answers are saved only on this device. If you use the mic, your browser’s own speech service turns your voice into text.</footer>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const KEY_NOW='rcc-current-v1',KEY_HIST='rcc-history-v1';
+const app=document.getElementById('app');
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const load=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})};
+const clip=(t,n=140)=>{t=String(t||'').trim();return t.length>n?t.slice(0,n-1)+'…':t};
+const fresh=()=>({id:Date.now(),date:today(),screen:'problem',problem:'',instead:'',since:'',statement:'',whys:[],w:0,root:''});
+let s=load(KEY_NOW,null)||{screen:'home'};
+
+/* ---------- Knowledge: categories, keywords, chips, plan templates ---------- */
+const CATS={
+focus:{kw:['option','choose','choice','decide','decision','focus','distract','commit','direction','clear','unclear','overthink','switch','idea','scattered','priorit','offer','niche'],
+ chips:['There are too many options','I can’t decide what comes first','I keep switching between ideas','I haven’t committed to one thing'],
+ brief:'Your energy is spread across too many options, so nothing gets finished. Choose one, protect time for it, and review only after you have results.',
+ one:'Pick ONE option and finish a small, visible version of it within 7 days.',
+ steps:['Today (15 min): write every option you are juggling, then circle one by asking “Which one, if I do it, makes the others easier or unnecessary?”','Day 1–2: describe what a small “done” version looks like, in one sentence.','Every day: give the first 60 minutes of your working time to that one thing, before email or social media.','Day 5: show what you have to one person and ask for one piece of feedback.','Day 7: review. Keep, adjust or switch. Only now, not before.'],
+ quick:['Write your chosen focus on a sticky note where you work','Turn off non-essential notifications during your focus block','Start a “Not now” list for every new idea'],
+ long:['A weekly 20-minute review every Friday','Say no to new projects until the current one is finished'],
+ obs:[['A shiny new idea appears','Park it on your “Not now” list. It will still be there on day 7.'],['Doubt about whether you chose right','Any choice beats no choice. You have a review date, so trust it.'],['A busy day','Shrink the block to 20 minutes, but never skip it completely.']],
+ signs:['You finish one visible piece within 7 days','You spent time on your ONE thing on at least 5 of 7 days']},
+confidence:{kw:['ready','confiden','fear','afraid','scared','doubt','good enough','perfect','judge','fail','imposter','impostor','worth','embarrass','rejection','reject','shy','not good'],
+ chips:['I don’t feel ready yet','I’m afraid it won’t be good enough','I worry what others will think','I don’t have proof I can do it'],
+ brief:'You are waiting to feel ready before you act. Confidence grows after action, not before it, so the fix is small proof, not more preparation.',
+ one:'Make one small, imperfect version and show it to one person this week.',
+ steps:['Today (15 min): write down the smallest version of the thing you could show someone. Make it embarrassingly small.','Day 1–3: build that small version. Set a timer and stop when it rings, even if it isn’t perfect.','Day 4: share it with one friendly person and ask “What’s one thing that works and one thing to improve?”','Day 5–6: make one improvement based on that feedback.','Day 7: write down what you proved to yourself, and pick the next small step.'],
+ quick:['Write down 3 things you’ve already done that once felt scary','Replace “I’m not ready” with “I’m learning by doing”','Tell one person what you’re working on'],
+ long:['Collect small proofs (feedback, results, thank-you messages) in one folder','Repeat the “small version, then share” cycle every 2 weeks'],
+ obs:[['The voice that says “it’s not good enough”','Good enough to learn from is good enough. Version 1 is meant to be rough.'],['Fear of negative feedback','Ask a kind person first. Feedback is information, not a verdict on you.'],['Wanting to learn “one more thing” first','Learn only what you need for this small version. Everything else waits.']],
+ signs:['You shared one piece of work this week','You feel less fear the second time you share']},
+motivation:{kw:['motivat','energy','lazy','procrastinat','bored','boring','put off','postpone','delay','unproductive','no drive','drive','interest','meaning','why bother','stuck'],
+ chips:['I don’t see quick results','The goal feels far away','I don’t know why it matters to me','I start strong, then stop'],
+ brief:'Motivation is dropping because the goal feels far away and progress is invisible. Make the next step tiny and make progress visible every day.',
+ one:'Do one 25-minute session on your goal every day for 7 days, and mark each day you do it.',
+ steps:['Today (15 min): write one sentence on why this goal matters to you, then do just 10 minutes of it.','Day 1: break the goal into steps so small that each takes under 30 minutes.','Every day: do one 25-minute session at the same time and tick it off on a visible calendar.','Day 4: tell someone your streak. A little accountability helps.','Day 7: look at your ticks and reward yourself with something small you enjoy.'],
+ quick:['Put your “why” sentence on your phone lock screen','Prepare tomorrow’s first task tonight','Use a 25-minute timer (the Pomodoro method)'],
+ long:['Link the goal to something you care about, such as family, freedom or income','Find a buddy or group working on something similar'],
+ obs:[['Missing a day','Never miss twice. Restart the next day with just 10 minutes.'],['The task feels too big','Make it smaller until it feels almost too easy.'],['Low energy in the afternoon','Move your session to your best hour, often the morning.']],
+ signs:['At least 5 ticks in 7 days','Starting feels easier by day 7']},
+time:{kw:['time','busy','overwhelm','too much','schedule','deadline','late','rush','calendar','meeting','workload','no time','hours','juggl','multitask','yes to'],
+ chips:['My day fills up with other tasks','I say yes to too much','I have no fixed routine','Urgent things push out important ones'],
+ brief:'Your time is being taken by other people’s priorities before yours get a turn. Block time first, then let the rest fit around it.',
+ one:'Block the same 60 minutes every day this week for your most important task, and guard it like a meeting.',
+ steps:['Today (15 min): list everything on your plate and mark the one task that matters most this week.','Today: put a recurring 60-minute block in your calendar for that task.','Day 2: pick one thing to stop, delegate or postpone, and tell the person involved.','Every day: protect your block. Answer messages after it, not before.','Day 7: check how many blocks you kept and adjust the time if needed.'],
+ quick:['Use a phrase to say no kindly: “I can’t this week, can we look at next week?”','Batch emails and messages into 2 fixed times a day','Write tomorrow’s top task before you finish today'],
+ long:['A weekly planning session on Sunday or Monday','Automate repeating tasks, for example with tools like n8n or simple templates'],
+ obs:[['Someone books over your block','Treat it as a real appointment and offer another time.'],['An emergency comes up','Move the block, don’t delete it.'],['Guilt about saying no','Every yes to something small is a no to your goal.']],
+ signs:['You kept your block on at least 5 of 7 days','Your most important task moved forward this week']},
+skills:{kw:['skill','learn','know how','don\'t know','dont know','experience','knowledge','training','course','technical','tool','how to','beginner','new to','understand'],
+ chips:['I don’t know how to do it yet','I haven’t practised enough','I don’t know where to learn it','I learn but never apply it'],
+ brief:'There is a real skill gap, but you don’t need to know everything. Learn only what the next small project needs, and learn by doing it.',
+ one:'Learn one specific skill by building one small real thing with it within 7 days.',
+ steps:['Today (15 min): write the ONE skill that would make the biggest difference right now, and find one free tutorial for it.','Day 1–2: follow the tutorial, and copy it step by step.','Day 3–5: change it to fit your own situation, so it becomes a real project.','Day 6: show it to someone or post about what you learned.','Day 7: note what still feels hard. That is your next skill.'],
+ quick:['Pick one learning source and ignore the rest for now','Learn for 30 minutes, then apply for 30 minutes','Ask one person who already has the skill for their best tip'],
+ long:['A simple learning log: date, what I learned, what I built','Join a community around the skill'],
+ obs:[['Tutorial overload','One source at a time. Finish it before opening another.'],['Getting stuck','Write down the exact problem and ask in a community or forum.'],['Feeling slow','Compare yourself with last week, not with experts.']],
+ signs:['You built one small working thing','You can explain the skill in simple words to someone else']},
+money:{kw:['money','income','pay','paid','debt','afford','salary','budget','earn','cost','expens','price','client','sale','sell','financ','rent','bills','cash'],
+ chips:['My income is irregular','I don’t track my spending','I haven’t asked for paid work yet','My price is too low'],
+ brief:'The money problem comes from a gap you can measure: income, spending or asking. Get clear numbers first, then take one action that brings money in.',
+ one:'Write down your real monthly numbers, then take one action this week that could bring in income.',
+ steps:['Today (15 min): write your monthly income and your top 5 costs on one page.','Day 1–2: pick one cost to cut or pause.','Day 3: list 5 people or companies who could pay you for something you already know how to do.','Day 4–6: contact at least 3 of them with a short, clear offer.','Day 7: review your numbers and replies, and plan the next week.'],
+ quick:['Cancel one subscription you don’t use','Set a weekly 15-minute money check','Write a one-line offer: “I help [who] with [what] so that [result]”'],
+ long:['Build a buffer of 1–3 months of costs','Create a second income stream from your strongest skill'],
+ obs:[['Fear of asking for money','Ask for a small paid first project. It’s a normal business question.'],['No replies','Follow up once after 3 days. Most replies come after a follow-up.'],['Unexpected costs','Keep a small buffer line in your budget.']],
+ signs:['You know your monthly numbers by heart','You sent at least 3 offers this week']},
+relationships:{kw:['partner','husband','wife','boss','manager','colleague','friend','family','team','conflict','argue','fight','communicat','relationship','parent','child','kids','people','lonely','support'],
+ chips:['We don’t talk about it openly','I avoid the conversation','Expectations aren’t clear','I don’t feel heard'],
+ brief:'The issue lives in an unspoken conversation. Clear expectations and one honest, calm talk usually unlock it.',
+ one:'Have one calm, honest conversation about this within the next 7 days.',
+ steps:['Today (15 min): write what you need, what you think the other person needs, and one request you could make.','Day 1–2: ask for a good time to talk, not in the middle of a tense moment.','Day 3–4: have the talk using “I feel… when… I would like…”.','Day 5: agree on one small change each of you will try.','Day 7: check in briefly about how it’s going.'],
+ quick:['Listen fully before replying in your next conversation','Say thank you for one specific thing today','Pause for 10 seconds before reacting when you feel triggered'],
+ long:['A regular check-in, weekly with a partner or monthly with a manager','Agree on how you’ll handle disagreements'],
+ obs:[['The talk gets heated','Take a break and agree on a time to continue.'],['The other person won’t engage','Focus on what you can change: your own words and boundaries.'],['Old patterns return','Expect it. Mention it kindly and restart.']],
+ signs:['The conversation happened','Fewer tense moments over the next 2 weeks']},
+health:{kw:['sleep','tired','exhaust','sick','pain','health','stress','anxious','anxiety','depress','burnout','burn out','eat','weight','exercise','panic','mental','sad','hopeless','cry','ill'],
+ chips:['I’m not sleeping well','I feel stressed most days','I skip breaks and exercise','I feel drained all the time'],
+ brief:'Your body and mind are running low, and that affects everything else. Look after the basics first, and get qualified support where needed.',
+ one:'Protect your sleep for 7 days: the same bedtime every night and no screens 30 minutes before.',
+ steps:['Today (15 min): book a check-in with your doctor (GP) or a qualified professional if this has lasted more than 2 weeks.','Tonight: pick a fixed bedtime and set a phone reminder 30 minutes before it.','Every day: take a 10-minute walk outside, ideally in daylight.','Day 3: tell one person you trust how you’re really feeling.','Day 7: notice your energy on a scale of 1 to 10 and compare it with today.'],
+ quick:['Drink a glass of water now','Take 5 slow breaths: in for 4, out for 6','Put your phone in another room at night'],
+ long:['Regular movement you enjoy, 3 times a week','Ongoing support from a professional if stress or low mood continues'],
+ obs:[['Too tired to change anything','Start with one tiny habit only, such as the walk.'],['Thinking it isn’t “bad enough” for help','If it affects your daily life, it’s worth talking to someone.'],['Late-night scrolling','Charge your phone outside the bedroom.']],
+ signs:['Your energy score goes up by 2 or more points','You slept at your set time at least 5 nights'],pro:true},
+general:{kw:[],
+ chips:['I haven’t made a plan','I don’t know where to start','I keep putting it off','Nobody owns this problem'],
+ brief:'The problem keeps coming back because nothing specific has been decided or planned. Turn the root cause into one clear action with a deadline.',
+ one:'Turn your root cause into one clear action, and complete it within 7 days.',
+ steps:['Today (15 min): write the root cause at the top of a page, and list 3 actions that would fix it.','Today: pick the simplest action and give it a deadline within 7 days.','Day 2–5: work on it for a set time each day.','Day 6: ask someone for feedback or help with the hardest part.','Day 7: review: did the problem shrink? Note what to do next.'],
+ quick:['Put the action in your calendar now','Tell one person your deadline'],
+ long:['Review this problem again in 30 days','Turn what worked into a habit or checklist'],
+ obs:[['Losing momentum mid-week','Shrink the daily step instead of skipping it.'],['The problem looks different now','Good, that’s learning. Run the 5 Whys again on the new version.']],
+ signs:['The action is done by day 7','The problem shows up less often']}
+};
+const STEPCHIPS=[['I never made it a priority','Something else keeps getting in the way'],['I don’t have a clear system for it','I learned this habit a long time ago'],['Nobody showed me another way','It felt safer this way'],['I’m not sure, I need to test it','It’s how I’ve always done it'],['I never decided to change it','It felt too big to fix']];
+const PROWORDS=['depress','hopeless','panic','suicid','self-harm','harm myself','abuse','violence','addict','lawsuit','legal','court','bankrupt','debt collector','diagnos'];
+
+const score=txt=>{const t=' '+txt.toLowerCase()+' ',r={};for(const k in CATS){r[k]=0;for(const w of CATS[k].kw)if(t.includes(w))r[k]++}return r};
+function rank(){
+  const tot={};const add=(txt,w)=>{const r=score(txt);for(const k in r)tot[k]=(tot[k]||0)+r[k]*w};
+  add(s.statement||s.problem,1);add(s.instead,1);s.whys.forEach((a,i)=>add(a,i===s.whys.length-1?3:2));add(s.root,3);
+  return Object.keys(CATS).filter(k=>k!=='general'&&tot[k]>0).sort((a,b)=>tot[b]-tot[a]);
+}
+function chipsFor(i){
+  const r=rank().slice(0,2),out=[];
+  r.forEach(k=>CATS[k].chips.slice(0,2).forEach(c=>out.push(c)));
+  STEPCHIPS[i].forEach(c=>out.push(c));
+  if(out.length<4)CATS.general.chips.slice(0,2).forEach(c=>out.push(c));
+  return [...new Set(out)].slice(0,5);
+}
+
+
+/* ---------- Voice to text (free, built into the viewer) ---------- */
+const MIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg>';
+let D=null,listening=false,base='';
+const fld=()=>{const f=document.getElementById('f');return f&&f.tagName==='TEXTAREA'?f:null};
+function addVoice(){const f=fld();if(!f)return;
+  const w=document.createElement('div');w.className='fld'+(D?' has':'');f.replaceWith(w);w.appendChild(f);
+  if(D){const m=document.createElement('button');m.type='button';m.className='mic'+(listening?' on':'');m.id='mic';m.setAttribute('aria-label','Speak your answer');m.innerHTML=MIC;w.appendChild(m);
+    m.addEventListener('click',()=>{if(listening){D.stop().catch(()=>{});return}
+      base=f.value.trim()?f.value.trim()+' ':'';
+      D.start().catch(e=>{const c=String(e&&(e.code||e.reason||e.message||e));if(c.includes('not_granted')){D=null;document.querySelectorAll('.mic').forEach(x=>x.remove());w.classList.remove('has');toast('Microphone not allowed. You can still type.')}else if(!c.includes('dismissed'))toast('Couldn’t start the microphone. Please type instead.')})});}
+  const h=document.createElement('p');h.className='hint';h.innerHTML=MIC+'<span></span>';
+  h.lastChild.textContent=D?'Tap the mic to speak':'Tip: use your keyboard’s mic to speak';w.after(h);
+  if(D){const sel=document.createElement('select');sel.className='lang';sel.setAttribute('aria-label','Voice language');sel.innerHTML=LANGS.map(l=>`<option value="${l[0]}"${l[0]===LANG?' selected':''}>${l[1]}</option>`).join('');sel.addEventListener('change',()=>{LANG=sel.value;save('rcc-lang',LANG);stopVoice()});h.appendChild(sel)}
+}
+function micState(){const m=document.getElementById('mic');if(m){m.classList.toggle('on',listening);m.setAttribute('aria-label',listening?'Stop recording':'Speak your answer')}}
+const LANGS=[['en-IN','English'],['hi-IN','हिन्दी (Hindi)'],['mr-IN','मराठी (Marathi)'],['gu-IN','ગુજરાતી (Gujarati)']];
+let LANG=load('rcc-lang','');if(!LANGS.some(l=>l[0]===LANG)){const n=(navigator.language||'en').slice(0,2);LANG=(LANGS.find(l=>l[0].slice(0,2)===n)||LANGS[0])[0]}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SR){let r=null;const cb={};
+  D={onPartial(f){cb.p=f},onFinal(f){cb.f=f},onState(f){cb.s=f},
+  start(){return new Promise((res,rej)=>{r=new SR();r.lang=LANG;r.interimResults=true;r.continuous=true;
+    r.onstart=()=>{cb.s({state:'listening'});res()};
+    r.onresult=e=>{let im='';for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)cb.f({text:x[0].transcript.trim()});else im+=x[0].transcript}if(im)cb.p({text:im})};
+    r.onerror=ev=>{if(ev.error==='not-allowed'||ev.error==='service-not-allowed')rej({code:'not_granted'});else if(ev.error!=='no-speech'&&ev.error!=='aborted')rej({code:ev.error})};
+    r.onend=()=>cb.s({state:'idle'});
+    try{r.start()}catch(err){rej(err)}})},
+  stop(){try{r&&r.stop()}catch(e){}return Promise.resolve()}};
+  D.onPartial(({text})=>{const f=fld();if(f&&listening)f.value=base+text});
+  D.onFinal(({text})=>{const f=fld();if(f){base=(base+text).trim()+' ';f.value=base}});
+  D.onState(({state})=>{listening=state==='listening';micState()});
+}
+const stopVoice=()=>{if(listening&&D){D.stop().catch(()=>{})}};
+
+/* ---------- Rendering ---------- */
+const go=sc=>{stopVoice();s.screen=sc;persist();render();window.scrollTo({top:0,behavior:'smooth'})};
+const persist=()=>save(KEY_NOW,s.screen==='home'?null:s);
+const dots=n=>'<span class="dots">'+[0,1,2,3,4].map(i=>`<span class="${i<n?'on':i===n?'now':''}"></span>`).join('')+'</span>';
+const chipRow=(list,target)=>'<div class="chips">'+list.map(c=>`<button type="button" class="chip" data-chip="${esc(c)}" data-t="${target}">${esc(c)}</button>`).join('')+'</div>';
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2200)}
+
+const V={
+home(){
+  const h=load(KEY_HIST,[]);
+  return `<div class="card in"><h1>Find the real reason behind your problem.</h1>
+  <p class="mute">A calm, 5-minute coach. You answer a few simple questions, ask “why?” up to five times, and get a clear action plan you can start today.</p>
+  <div class="how"><div><span>1</span><p>Describe what’s bothering you, in your own words.</p></div><div><span>2</span><p>Answer “Why?” one step at a time. Tap a suggestion or type your own.</p></div><div><span>3</span><p>Get your root cause, your ONE Thing to focus on, and a 7-day plan.</p></div></div>
+  <div class="row"><button class="btn grow" data-a="start" type="button">Start</button></div>${installTip()}</div>
+  ${h.length?`<div class="card in" style="margin-top:16px"><h3 style="margin-top:0">Your past sessions</h3><p class="small mute">Saved only on this device.</p><div class="hist">${h.map((x,i)=>`<div class="hitem"><button class="open" data-open="${i}" type="button"><b>${esc(clip(x.statement||x.problem,70))}</b><small>${esc(x.date)} · Root cause: ${esc(clip(x.root,60))}</small></button><button class="x" data-del="${i}" aria-label="Delete session" type="button">×</button></div>`).join('')}</div></div>`:''}`;
+},
+problem(){return `<div class="card in"><div class="step">Getting to know the problem · 1 of 3</div><h2>What’s the problem you want to solve?</h2>
+  <p class="mute">Describe what exactly is happening. A sentence or two is enough.</p>
+  <textarea id="f" placeholder="For example: I’ve had unproductive days for a month. I overthink and don’t get my work done.">${esc(s.problem)}</textarea>
+  <p class="small mute" style="margin-top:12px">Or start from an example:</p>${chipRow(['I keep procrastinating on important work','I feel stuck in my career','I never have enough time','I’m not earning enough from my business','I keep arguing with someone close to me'],'f')}
+  <div class="row stick"><button class="btn ghost" data-a="home" type="button">Back</button><button class="btn grow" data-a="next1" type="button">Next</button></div></div>`},
+instead(){return `<div class="card in"><div class="step">Getting to know the problem · 2 of 3</div><h2>What would you like to happen instead?</h2>
+  <div class="quote">You said: <q>${esc(clip(s.problem,180))}</q></div>
+  <p class="mute">Picture the problem solved. What does a good day look like?</p>
+  <textarea id="f" placeholder="For example: I finish my most important task every morning and feel calm.">${esc(s.instead)}</textarea>
+  <div class="row stick"><button class="btn ghost" data-a="b:problem" type="button">Back</button><button class="btn grow" data-a="next2" type="button">Next</button></div></div>`},
+since(){const opts=['A few days','A few weeks','About a month','A few months','A year or more'];
+  return `<div class="card in"><div class="step">Getting to know the problem · 3 of 3</div><h2>How long has this been going on?</h2>
+  <p class="mute">Tap one, or write your own.</p>
+  <div class="chips">${opts.map(o=>`<button type="button" class="chip${s.since===o?' sel':''}" data-since="${esc(o)}">${esc(o)}</button>`).join('')}</div>
+  <input id="f" placeholder="Or type it, for example “since I changed jobs”" value="${opts.includes(s.since)?'':esc(s.since)}">
+  <div class="row stick"><button class="btn ghost" data-a="b:instead" type="button">Back</button><button class="btn grow" data-a="next3" type="button">Next</button></div></div>`},
+confirm(){if(!s.statement)s.statement=clip(s.problem.replace(/\s+/g,' '),220)+(s.since?` (for ${s.since.toLowerCase()})`:'');
+  return `<div class="card in"><div class="step">Let’s check</div><h2>Is this your problem, in one sentence?</h2>
+  <p class="mute">Edit it until it feels exactly right. Clear problems get clear answers.</p>
+  <textarea id="f" style="min-height:90px">${esc(s.statement)}</textarea>
+  <div class="quote" style="margin-top:14px">Goal: <q>${esc(clip(s.instead,180))}</q></div>
+  <div class="row stick"><button class="btn ghost" data-a="b:since" type="button">Back</button><button class="btn grow" data-a="startWhy" type="button">Yes, that’s it</button></div></div>`},
+why(){const i=s.w,prev=i===0?s.statement:s.whys[i-1];
+  return `<div class="card in"><div class="track">${[0,1,2,3,4].map(n=>`<b class="${n<i?'done':n===i?'now':''}">Why ${n+1}</b>`).join('')}</div>
+  <span class="whytag">WHY ${i+1}</span>
+  <h2>${i===0?'Why is this happening?':'Why is that?'}</h2>
+  <div class="said">You said: <q>${esc(clip(prev,160))}</q></div>
+  <textarea id="f" placeholder="Because…">${esc(s.whys[i]||'')}</textarea>
+  <div class="lbl">Tap a common answer</div><div class="chips g2">${chipsFor(i).slice(0,4).map(c=>`<button type="button" class="chip" data-chip="${esc(c)}" data-t="f">${esc(c)}</button>`).join('')}</div>
+  <div class="row stick"><button class="btn ghost" data-a="whyBack" type="button">Back</button><button class="btn grow" data-a="whyNext" type="button">${i===4?'See my root cause':'Next'}</button></div>
+  ${i>=1&&i<4?`<div class="center" style="margin-top:6px"><button class="btn text" data-a="whyStop" type="button">Found the root cause? Stop here</button></div>`:''}</div>`},
+chain(){s.root=s.root||s.whys[s.whys.length-1]||'';const L=s.whys.length-1;
+  return `<div class="card in"><h2>Your chain of whys</h2>
+  <div class="tl"><div class="node"><span class="tag p">Problem</span><div class="tx">${esc(clip(s.statement,140))}</div></div>${s.whys.map((a,i)=>`<div class="node${i===L?' root':''}"><span class="tag${i===L?' r':''}">${i===L?'Root':'Why '+(i+1)}</span><div class="tx">${esc(a)}</div></div>`).join('')}</div>
+  <div class="test">If you fix the root, will the problem stop?</div>
+  <div class="lbl" style="margin-top:0">Reword your root cause if needed</div><textarea id="f" style="min-height:72px">${esc(s.root)}</textarea>
+  <div class="row stick"><button class="btn ghost" data-a="notQuite" type="button">Not quite</button><button class="btn grow" data-a="makePlan" type="button">Yes, show my plan</button></div>
+  <div id="branch"></div></div>`},
+plan(){return planHTML(s,true)}
+};
+
+function buildPlan(x){
+  const saved=s;s=x;const r=rank();s=saved;
+  const all=[x.statement,x.instead,...x.whys,x.root].join(' ').toLowerCase();
+  const k=r[0]||'general',k2=r[1],T=CATS[k];
+  const pro=T.pro||PROWORDS.some(w=>all.includes(w));
+  const quick=[...T.quick];if(k2)quick.push(CATS[k2].quick[0]);
+  return {k,T,quick,pro,review:addDays(7)};
+}
+const ICO={wa:'<svg viewBox="0 0 24 24" fill="#3fd2c0"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.3 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.1.1.6-.1 1.2z"/></svg>',
+ mail:'<svg viewBox="0 0 24 24" fill="none" stroke="#e2bf68" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
+ more:'<svg viewBox="0 0 24 24" fill="none" stroke="#e2bf68" stroke-width="2" stroke-linecap="round"><path d="M12 3v12M7 8l5-5 5 5M5 14v5h14v-5"/></svg>',
+ copy:'<svg viewBox="0 0 24 24" fill="none" stroke="#e2bf68" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V5a1 1 0 0 1 1-1h11"/></svg>'};
+const appLink=()=>/^https?:$/.test(location.protocol)&&!/claude|anthropic|usercontent|localhost/.test(location.hostname)?location.origin+location.pathname:'';
+function planHTML(x,live){
+  const P=buildPlan(x),T=P.T,txt=planText(x),first=T.steps[0].replace(/^Today \(15 min\):\s*/,'');
+  const acc=(title,body,open)=>`<details class="acc"${open?' open':''}><summary>${title}</summary><div class="in2">${body}</div></details>`;
+  const ul=a=>`<ul class="list">${a.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
+  return `<div class="card in"><h2>Your way forward</h2>
+  <div class="one" style="margin-top:6px"><small>YOUR ONE THING</small><b>${esc(T.one)}</b></div>
+  <div class="mini"><div><em>ROOT</em><span>${esc(x.root)}</span></div><div><em>TODAY</em><span>15 min: ${esc(first)}</span></div><div><em>REVIEW</em><span>${esc(P.review)}</span></div></div>
+  ${P.pro?`<div class="pro"><b>Please get qualified support.</b> This touches your health, money or legal situation. Talk to a doctor (GP), counsellor, financial adviser or lawyer. If you ever feel unsafe, call your local emergency number (112 in Europe).</div>`:''}
+  <div style="margin-top:12px">
+  ${acc('In short',`<p style="margin:0">${esc(T.brief)}</p>`)}
+  ${acc('7-day plan',`<ol class="plan">${T.steps.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>`)}
+  ${acc('Quick wins and long term',`<b>Quick wins</b>${ul(P.quick)}<b>Long term</b>${ul(T.long)}`)}
+  ${acc('Obstacles and fixes',`<div class="obs">${T.obs.map(o=>`<div><b>${esc(o[0])}</b>${esc(o[1])}</div>`).join('')}</div>`)}
+  ${acc('How you’ll know it worked',ul(T.signs))}
+  ${acc('What you can and can’t control',`<b>You can control</b>${ul(['Your daily time block','Your next small step','Who you ask for help'])}<b>You can’t control</b>${ul(['Other people’s reactions','How fast results appear','Surprises during the week'])}`)}
+  </div>
+  <div class="lbl center" style="margin-top:22px">Share your plan</div>
+  <div class="shr">
+   <a href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener"><i>${ICO.wa}</i>WhatsApp</a>
+   <a href="mailto:?subject=${encodeURIComponent('My action plan: '+clip(x.root,60))}&body=${encodeURIComponent(txt)}"><i>${ICO.mail}</i>Email</a>
+   <button type="button" data-a="share"><i>${ICO.more}</i>More</button>
+   <button type="button" data-a="copy"><i>${ICO.copy}</i>Copy</button>
+  </div>
+  <textarea id="copybox" readonly aria-label="Your plan as text"></textarea>
+  <div class="row"><button class="btn ghost grow" data-a="new" type="button">Solve another problem</button></div>
+  <p class="small mute center" style="margin-top:14px">Come back on ${esc(P.review)} to check your progress.</p></div>`;
+}
+function planText(x){const P=buildPlan(x),T=P.T;
+  return [`ROOT CAUSE COACH · ${x.date}`,'',`PROBLEM: ${x.statement}`,`GOAL: ${x.instead}`,'','CHAIN OF WHYS:',...x.whys.map((a,i)=>`  Why ${i+1}: ${a}`),'',`ROOT CAUSE: ${x.root}`,'',`IN SHORT: ${T.brief}`,'',`MY ONE THING: ${T.one}`,'','7-DAY PLAN:',...T.steps.map((t,i)=>`  ${i+1}. ${t}`),'','QUICK WINS:',...P.quick.map(t=>'  - '+t),'','LONG TERM:',...T.long.map(t=>'  - '+t),'','OBSTACLES:',...T.obs.map(o=>`  - ${o[0]}: ${o[1]}`),'','HOW I’LL KNOW IT WORKED:',...T.signs.map(t=>'  - '+t),'',`REVIEW ON: ${P.review}`,...(P.pro?['','Note: please talk to a qualified professional about the health, money or legal parts of this.']:[]),...(appLink()?['','Find your own root cause: '+appLink()]:[])].join('\n')}
+
+function render(){app.innerHTML=(V[s.screen]||V.home)();addVoice();const f=document.getElementById('f');if(f&&s.screen!=='chain'&&matchMedia('(min-width:700px)').matches)f.focus({preventScroll:true})}
+const val=()=>{const f=document.getElementById('f');return f?f.value.trim():''};
+const need=v=>{if(!v){toast('Write a short answer first, or tap a suggestion');return false}return true};
+
+app.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.chip){const t=document.getElementById(b.dataset.t);t.value=t.value.trim()?t.value.trim().replace(/[.;]?$/,'; ')+b.dataset.chip:b.dataset.chip;t.focus();return}
+  if(b.dataset.since){s.since=b.dataset.since;s.statement='';persist();render();return}
+  if(b.dataset.open){s=Object.assign({},load(KEY_HIST,[])[+b.dataset.open],{screen:'plan'});render();window.scrollTo(0,0);return}
+  if(b.dataset.del){const h=load(KEY_HIST,[]);h.splice(+b.dataset.del,1);save(KEY_HIST,h);render();toast('Session deleted');return}
+  if(b.dataset.back){s.w=+b.dataset.back;s.whys=s.whys.slice(0,s.w+1);s.root='';go('why');return}
+  const a=b.dataset.a||'';
+  if(a.startsWith('b:')){go(a.slice(2));return}
+  ({
+  home:()=>{s={screen:'home'};save(KEY_NOW,null);render()},
+  start:()=>{s=fresh();go('problem')},
+  new:()=>{s=fresh();go('problem')},
+  next1:()=>{const v=val();if(need(v)){if(v!==s.problem)s.statement='';s.problem=v;go('instead')}},
+  next2:()=>{const v=val();if(need(v)){s.instead=v;go('since')}},
+  next3:()=>{const v=val();if(v){s.since=v;s.statement=''}if(need(s.since))go('confirm')},
+  startWhy:()=>{const v=val();if(need(v)){s.statement=v;s.w=0;go('why')}},
+  whyBack:()=>{s.whys[s.w]=val();if(s.w===0)go('confirm');else{s.w--;go('why')}},
+  whyNext:()=>{const v=val();if(!need(v))return;s.whys[s.w]=v;s.whys=s.whys.slice(0,s.w+1);s.root='';if(s.w<4){s.w++;go('why')}else go('chain')},
+  whyStop:()=>{const v=val();if(!need(v))return;s.whys[s.w]=v;s.whys=s.whys.slice(0,s.w+1);s.root='';go('chain')},
+  notQuite:()=>{document.getElementById('branch').innerHTML=`<div class="box in" style="margin-top:16px"><h3>Let’s explore another path</h3><p class="small mute">Pick the answer that feels weakest or least true, and we’ll ask “why” again from there.</p><div class="chips">${s.whys.map((w,i)=>`<button type="button" class="chip" data-back="${i}">Redo from Why ${i+1}</button>`).join('')}</div></div>`},
+  makePlan:()=>{const v=val();if(!need(v))return;s.root=v;const h=load(KEY_HIST,[]).filter(x=>x.id!==s.id);const rec=Object.assign({},s);delete rec.screen;h.unshift(rec);save(KEY_HIST,h.slice(0,20));go('plan')},
+  share:()=>{const txt=planText(s);if(navigator.share){navigator.share({title:'My action plan',text:txt}).catch(e=>{if(!e||e.name!=='AbortError')document.querySelector('[data-a=copy]').click()})}else{toast('Use WhatsApp, Email or Copy on this device');document.querySelector('[data-a=copy]').click()}},
+  copy:()=>{const txt=planText(s);const show=()=>{const c=document.getElementById('copybox');c.value=txt;c.style.display='block';c.select();toast('Select all and copy the text below')};
+    try{navigator.clipboard.writeText(txt).then(()=>toast('Plan copied. Paste it anywhere.'),show)}catch(err){show()}}
+  }[a]||(()=>{}))();
+});
+document.getElementById('homeBtn').addEventListener('click',()=>{s={screen:'home'};save(KEY_NOW,null);render();window.scrollTo(0,0)});
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function installTip(){if(standalone())return '';const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  return `<p class="small mute" style="margin:16px 0 0">Keep it on your phone: ${ios?'tap <b>Share</b>, then <b>Add to Home Screen</b>.':'tap <b>Install</b> at the top, or open the browser menu and choose <b>Install app</b> or <b>Add to Home screen</b>.'}</p>`}
+let deferred=null;const ib=document.getElementById('installBtn');
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;ib.hidden=false});
+ib.addEventListener('click',async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice.catch(()=>{});deferred=null;ib.hidden=true});
+addEventListener('appinstalled',()=>{ib.hidden=true;toast('Installed. Find it on your home screen.')});
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+render();
+}
+</script>
+</body>
+</html>

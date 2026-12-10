@@ -103,7 +103,44 @@ ol.plan li:first-child{font-weight:600}
 @media (prefers-reduced-motion:no-preference){.mic.on{animation:pulse 1.4s ease-out infinite}}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(63,210,192,.6)}100%{box-shadow:0 0 0 16px rgba(63,210,192,0)}}
 .hint{font-size:13px;color:var(--mute);margin:8px 2px 0;display:flex;gap:6px;align-items:center}.lang{margin-left:auto;font:inherit;font-size:13px;color:var(--ink);background:var(--glass2);border:1px solid var(--edge);border-radius:10px;padding:6px 8px;min-height:34px}.lang option{color:#111}
-.hint{flex-wrap:wrap}.hint span{flex:1 1 180px}.hint svg{width:15px;height:15px;flex:none;color:#e2bf68}
+.hint{flex-wrap:wrap}.hint span{flex:1 1 auto}.hint svg{width:15px;height:15px;flex:none;color:#e2bf68}
+
+/* v3: highlighted whys, timeline chain, compact plan, share */
+.track{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:0 0 14px}
+.track b{font-size:12px;text-align:center;padding:7px 0;border-radius:10px;background:rgba(255,255,255,.06);color:var(--mute);font-weight:700;white-space:nowrap}
+.track b.done{background:rgba(63,210,192,.18);color:#3fd2c0}
+.track b.now{background:linear-gradient(180deg,#6ff0de,#1fb3a2);color:#03201f;box-shadow:0 0 16px rgba(63,210,192,.5)}
+.whytag{display:inline-flex;font-weight:800;font-size:13px;letter-spacing:.06em;color:#03201f;background:linear-gradient(180deg,#6ff0de,#1fb3a2);padding:6px 14px;border-radius:999px;margin-bottom:10px}
+.said{font-size:15px;color:var(--mute);border-left:3px solid #3fd2c0;padding:2px 0 2px 12px;margin:4px 0 16px}
+.said q{color:var(--ink);font-style:italic}
+.lbl{font-size:13px;color:var(--mute);font-weight:600;margin:16px 0 8px}
+.chips.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.chips.g2 .chip{border-radius:14px;padding:10px;min-height:52px;line-height:1.25;text-align:center}
+.tl{display:grid;margin:16px 0}
+.node{display:grid;grid-template-columns:78px minmax(0,1fr);gap:12px;align-items:start;position:relative;padding-bottom:12px}
+.node::after{content:'';position:absolute;left:38px;top:30px;bottom:0;width:2px;background:rgba(63,210,192,.35)}
+.node:last-child::after{display:none}
+.tag{font-size:12px;font-weight:800;text-align:center;padding:6px 0;border-radius:999px;background:linear-gradient(180deg,#6ff0de,#1fb3a2);color:#03201f;position:relative;z-index:1}
+.tag.p{background:rgba(255,255,255,.14);color:var(--ink)}
+.tag.r{background:linear-gradient(180deg,#f3d98f,#c99a3e);color:#1d1606}
+.node .tx{font-size:15px;background:rgba(255,255,255,.05);border-radius:14px;padding:8px 12px}
+.node.root .tx{border:1px solid #e2bf68;background:rgba(226,191,104,.12);color:#fff6dc;font-weight:600}
+.test{text-align:center;background:var(--glass2);border:1px solid var(--edge);border-radius:18px;padding:14px;margin:6px 0 12px}
+.mini{display:grid;gap:12px;background:var(--glass2);border:1px solid var(--edge);border-radius:18px;padding:14px}
+.mini div{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;align-items:start;font-size:15px}
+.mini em{font-style:normal;font-size:11px;font-weight:800;letter-spacing:.05em;color:#03201f;background:#3fd2c0;border-radius:8px;padding:5px 0;text-align:center}
+details.acc{background:var(--glass2);border:1px solid rgba(255,255,255,.1);border-radius:16px;margin-top:8px}
+details.acc summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:14px 16px;font-weight:650;min-height:50px}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc summary::after{content:'+';display:inline-block;color:#e2bf68;font-size:22px;line-height:1;transition:transform .2s}
+details.acc[open] summary::after{transform:rotate(45deg)}
+details.acc .in2{padding:0 16px 14px;font-size:15px}
+.shr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0 4px}
+.shr a,.shr button{display:grid;justify-items:center;gap:6px;font:inherit;font-size:12px;color:var(--mute);background:none;border:0;cursor:pointer;text-decoration:none;padding:4px 0}
+.shr i{width:54px;height:54px;border-radius:18px;display:grid;place-items:center;background:rgba(255,255,255,.08);border:1px solid rgba(226,191,104,.35);transition:transform .15s}
+.shr a:active i,.shr button:active i{transform:scale(.94)}
+.shr svg{width:24px;height:24px}
+.center{text-align:center}
 #copybox{display:none;margin-top:12px;min-height:200px;font-size:14px}
 footer{text-align:center;color:var(--mute);font-size:13px;margin-top:22px}
 @media(max-width:600px){.row.stick{position:sticky;bottom:10px;padding:10px;margin:18px -10px -10px;border-radius:20px;background:var(--glass);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}}
@@ -243,7 +280,7 @@ function addVoice(){const f=fld();if(!f)return;
       base=f.value.trim()?f.value.trim()+' ':'';
       D.start().catch(e=>{const c=String(e&&(e.code||e.reason||e.message||e));if(c.includes('not_granted')){D=null;document.querySelectorAll('.mic').forEach(x=>x.remove());w.classList.remove('has');toast('Microphone not allowed. You can still type.')}else if(!c.includes('dismissed'))toast('Couldn’t start the microphone. Please type instead.')})});}
   const h=document.createElement('p');h.className='hint';h.innerHTML=MIC+'<span></span>';
-  h.lastChild.textContent=D?'Tap the gold mic and say what you feel. Tap again to stop.':'Prefer to speak? Tap the microphone on your phone keyboard.';w.after(h);
+  h.lastChild.textContent=D?'Tap the mic to speak':'Tip: use your keyboard’s mic to speak';w.after(h);
   if(D){const sel=document.createElement('select');sel.className='lang';sel.setAttribute('aria-label','Voice language');sel.innerHTML=LANGS.map(l=>`<option value="${l[0]}"${l[0]===LANG?' selected':''}>${l[1]}</option>`).join('');sel.addEventListener('change',()=>{LANG=sel.value;save('rcc-lang',LANG);stopVoice()});h.appendChild(sel)}
 }
 function micState(){const m=document.getElementById('mic');if(m){m.classList.toggle('on',listening);m.setAttribute('aria-label',listening?'Stop recording':'Speak your answer')}}
@@ -304,19 +341,19 @@ confirm(){if(!s.statement)s.statement=clip(s.problem.replace(/\s+/g,' '),220)+(s
   <div class="quote" style="margin-top:14px">Goal: <q>${esc(clip(s.instead,180))}</q></div>
   <div class="row stick"><button class="btn ghost" data-a="b:since" type="button">Back</button><button class="btn grow" data-a="startWhy" type="button">Yes, that’s it</button></div></div>`},
 why(){const i=s.w,prev=i===0?s.statement:s.whys[i-1];
-  return `<div class="card in"><div class="step">${dots(i)} Why ${i+1} of 5</div>
+  return `<div class="card in"><div class="track">${[0,1,2,3,4].map(n=>`<b class="${n<i?'done':n===i?'now':''}">Why ${n+1}</b>`).join('')}</div>
+  <span class="whytag">WHY ${i+1}</span>
   <h2>${i===0?'Why is this happening?':'Why is that?'}</h2>
-  <div class="quote">You said: <q>${esc(clip(prev,200))}</q></div>
-  <p class="small mute">Be honest and specific. A real, recent example helps. Focus on habits and situations, not blame.</p>
+  <div class="said">You said: <q>${esc(clip(prev,160))}</q></div>
   <textarea id="f" placeholder="Because…">${esc(s.whys[i]||'')}</textarea>
-  <p class="small mute" style="margin-top:12px">Common answers (tap to use, then edit):</p>${chipRow(chipsFor(i),'f')}
-  <div class="row stick"><button class="btn ghost" data-a="whyBack" type="button">Back</button><button class="btn grow" data-a="whyNext" type="button">${i===4?'See my root cause':'Next why'}</button></div>
-  ${i>=1&&i<4?`<div class="row" style="margin-top:6px"><button class="btn text" data-a="whyStop" type="button">I’ve found the root cause, stop here</button></div>`:''}</div>`},
-chain(){s.root=s.root||s.whys[s.whys.length-1]||'';
-  return `<div class="card in"><div class="step">${dots(5)} Your chain of whys</div><h2>Here’s how it connects.</h2>
-  <ol class="chain"><li data-n="P"><small>Problem</small>${esc(s.statement)}</li>${s.whys.map((a,i)=>`<li data-n="${i+1}" class="${i===s.whys.length-1?'root':''}"><small>${i===s.whys.length-1?'Root cause':'Why '+(i+1)}</small>${esc(a)}</li>`).join('')}</ol>
-  <h3>The test</h3><p>If you fixed <b>this last answer</b>, would the problem stop, or clearly get smaller?</p>
-  <p class="small mute">You can reword the root cause so it feels true:</p><textarea id="f" style="min-height:80px">${esc(s.root)}</textarea>
+  <div class="lbl">Tap a common answer</div><div class="chips g2">${chipsFor(i).slice(0,4).map(c=>`<button type="button" class="chip" data-chip="${esc(c)}" data-t="f">${esc(c)}</button>`).join('')}</div>
+  <div class="row stick"><button class="btn ghost" data-a="whyBack" type="button">Back</button><button class="btn grow" data-a="whyNext" type="button">${i===4?'See my root cause':'Next'}</button></div>
+  ${i>=1&&i<4?`<div class="center" style="margin-top:6px"><button class="btn text" data-a="whyStop" type="button">Found the root cause? Stop here</button></div>`:''}</div>`},
+chain(){s.root=s.root||s.whys[s.whys.length-1]||'';const L=s.whys.length-1;
+  return `<div class="card in"><h2>Your chain of whys</h2>
+  <div class="tl"><div class="node"><span class="tag p">Problem</span><div class="tx">${esc(clip(s.statement,140))}</div></div>${s.whys.map((a,i)=>`<div class="node${i===L?' root':''}"><span class="tag${i===L?' r':''}">${i===L?'Root':'Why '+(i+1)}</span><div class="tx">${esc(a)}</div></div>`).join('')}</div>
+  <div class="test">If you fix the root, will the problem stop?</div>
+  <div class="lbl" style="margin-top:0">Reword your root cause if needed</div><textarea id="f" style="min-height:72px">${esc(s.root)}</textarea>
   <div class="row stick"><button class="btn ghost" data-a="notQuite" type="button">Not quite</button><button class="btn grow" data-a="makePlan" type="button">Yes, show my plan</button></div>
   <div id="branch"></div></div>`},
 plan(){return planHTML(s,true)}
@@ -330,25 +367,40 @@ function buildPlan(x){
   const quick=[...T.quick];if(k2)quick.push(CATS[k2].quick[0]);
   return {k,T,quick,pro,review:addDays(7)};
 }
+const ICO={wa:'<svg viewBox="0 0 24 24" fill="#3fd2c0"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.3 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.1.1.6-.1 1.2z"/></svg>',
+ mail:'<svg viewBox="0 0 24 24" fill="none" stroke="#e2bf68" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
+ more:'<svg viewBox="0 0 24 24" fill="none" stroke="#e2bf68" stroke-width="2" stroke-linecap="round"><path d="M12 3v12M7 8l5-5 5 5M5 14v5h14v-5"/></svg>',
+ copy:'<svg viewBox="0 0 24 24" fill="none" stroke="#e2bf68" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V5a1 1 0 0 1 1-1h11"/></svg>'};
+const appLink=()=>/^https?:$/.test(location.protocol)&&!/claude|anthropic|usercontent|localhost/.test(location.hostname)?location.origin+location.pathname:'';
 function planHTML(x,live){
-  const P=buildPlan(x),T=P.T;
-  return `<div class="card in"><div class="step">Your action plan · ${esc(x.date)}</div><h2>Here’s your way forward.</h2>
-  <p><b>In short:</b> ${esc(T.brief)}</p>
-  <div class="box"><h3>Your root cause</h3><p style="margin:0">${esc(x.root)}</p></div>
-  <div class="one"><small>Your ONE Thing</small><b>${esc(T.one)}</b><p style="margin:8px 0 0;font-size:15px;opacity:.95">Ask yourself: “What’s the ONE thing I can do, such that by doing it, everything else becomes easier or unnecessary?” (inspired by Gary Keller’s book <i>The ONE Thing</i>)</p></div>
-  ${P.pro?`<div class="pro"><b>Please get qualified support.</b> Parts of this sound like they touch your health, wellbeing, money or legal situation. This app is a thinking tool, not professional advice. Talk to a doctor (GP), counsellor, financial adviser or lawyer as fits. If you ever feel unsafe, call your local emergency number (112 in Europe).</div>`:''}
-  <h3>Your 7-day plan</h3><ol class="plan">${T.steps.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>
-  <div class="grid2" style="margin-top:16px"><div class="box"><h3>Quick wins</h3><ul class="list">${P.quick.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div><div class="box"><h3>Long term</h3><ul class="list">${T.long.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div></div>
-  <h3>Likely obstacles, and what to do</h3><div class="obs">${T.obs.map(o=>`<div><b>${esc(o[0])}</b>${esc(o[1])}</div>`).join('')}</div>
-  <div class="grid2" style="margin-top:16px"><div class="box"><h3>You can control</h3><ul class="list"><li>Your daily time block</li><li>Your next small step</li><li>Who you ask for help</li></ul></div><div class="box"><h3>You can’t control</h3><ul class="list"><li>Other people’s reactions</li><li>How fast results appear</li><li>Surprises during the week</li></ul></div></div>
-  <h3>How you’ll know it worked</h3><ul class="list">${T.signs.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
-  <h3>Your problem card</h3><table class="pcard"><tr><td>Date</td><td>${esc(x.date)}</td></tr><tr><td>Problem</td><td>${esc(x.statement)}</td></tr><tr><td>Root cause</td><td>${esc(x.root)}</td></tr><tr><td>Action</td><td>${esc(T.one)}</td></tr><tr><td>Review on</td><td>${esc(P.review)}</td></tr></table>
-  <div class="row"><button class="btn grow" data-a="copy" type="button">Copy my plan</button><button class="btn ghost grow" data-a="new" type="button">Solve another problem</button></div>
+  const P=buildPlan(x),T=P.T,txt=planText(x),first=T.steps[0].replace(/^Today \(15 min\):\s*/,'');
+  const acc=(title,body,open)=>`<details class="acc"${open?' open':''}><summary>${title}</summary><div class="in2">${body}</div></details>`;
+  const ul=a=>`<ul class="list">${a.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
+  return `<div class="card in"><h2>Your way forward</h2>
+  <div class="one" style="margin-top:6px"><small>YOUR ONE THING</small><b>${esc(T.one)}</b></div>
+  <div class="mini"><div><em>ROOT</em><span>${esc(x.root)}</span></div><div><em>TODAY</em><span>15 min: ${esc(first)}</span></div><div><em>REVIEW</em><span>${esc(P.review)}</span></div></div>
+  ${P.pro?`<div class="pro"><b>Please get qualified support.</b> This touches your health, money or legal situation. Talk to a doctor (GP), counsellor, financial adviser or lawyer. If you ever feel unsafe, call your local emergency number (112 in Europe).</div>`:''}
+  <div style="margin-top:12px">
+  ${acc('In short',`<p style="margin:0">${esc(T.brief)}</p>`)}
+  ${acc('7-day plan',`<ol class="plan">${T.steps.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>`)}
+  ${acc('Quick wins and long term',`<b>Quick wins</b>${ul(P.quick)}<b>Long term</b>${ul(T.long)}`)}
+  ${acc('Obstacles and fixes',`<div class="obs">${T.obs.map(o=>`<div><b>${esc(o[0])}</b>${esc(o[1])}</div>`).join('')}</div>`)}
+  ${acc('How you’ll know it worked',ul(T.signs))}
+  ${acc('What you can and can’t control',`<b>You can control</b>${ul(['Your daily time block','Your next small step','Who you ask for help'])}<b>You can’t control</b>${ul(['Other people’s reactions','How fast results appear','Surprises during the week'])}`)}
+  </div>
+  <div class="lbl center" style="margin-top:22px">Share your plan</div>
+  <div class="shr">
+   <a href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener"><i>${ICO.wa}</i>WhatsApp</a>
+   <a href="mailto:?subject=${encodeURIComponent('My action plan: '+clip(x.root,60))}&body=${encodeURIComponent(txt)}"><i>${ICO.mail}</i>Email</a>
+   <button type="button" data-a="share"><i>${ICO.more}</i>More</button>
+   <button type="button" data-a="copy"><i>${ICO.copy}</i>Copy</button>
+  </div>
   <textarea id="copybox" readonly aria-label="Your plan as text"></textarea>
-  <p class="small mute" style="margin-top:14px">Come back on ${esc(P.review)}: what did you do, what changed, and what got in the way? If it didn’t work, start again from your weakest “why”.</p></div>`;
+  <div class="row"><button class="btn ghost grow" data-a="new" type="button">Solve another problem</button></div>
+  <p class="small mute center" style="margin-top:14px">Come back on ${esc(P.review)} to check your progress.</p></div>`;
 }
 function planText(x){const P=buildPlan(x),T=P.T;
-  return [`ROOT CAUSE COACH · ${x.date}`,'',`PROBLEM: ${x.statement}`,`GOAL: ${x.instead}`,'','CHAIN OF WHYS:',...x.whys.map((a,i)=>`  Why ${i+1}: ${a}`),'',`ROOT CAUSE: ${x.root}`,'',`IN SHORT: ${T.brief}`,'',`MY ONE THING: ${T.one}`,'','7-DAY PLAN:',...T.steps.map((t,i)=>`  ${i+1}. ${t}`),'','QUICK WINS:',...P.quick.map(t=>'  - '+t),'','LONG TERM:',...T.long.map(t=>'  - '+t),'','OBSTACLES:',...T.obs.map(o=>`  - ${o[0]}: ${o[1]}`),'','HOW I’LL KNOW IT WORKED:',...T.signs.map(t=>'  - '+t),'',`REVIEW ON: ${P.review}`,...(P.pro?['','Note: please talk to a qualified professional about the health, money or legal parts of this.']:[])].join('\n')}
+  return [`ROOT CAUSE COACH · ${x.date}`,'',`PROBLEM: ${x.statement}`,`GOAL: ${x.instead}`,'','CHAIN OF WHYS:',...x.whys.map((a,i)=>`  Why ${i+1}: ${a}`),'',`ROOT CAUSE: ${x.root}`,'',`IN SHORT: ${T.brief}`,'',`MY ONE THING: ${T.one}`,'','7-DAY PLAN:',...T.steps.map((t,i)=>`  ${i+1}. ${t}`),'','QUICK WINS:',...P.quick.map(t=>'  - '+t),'','LONG TERM:',...T.long.map(t=>'  - '+t),'','OBSTACLES:',...T.obs.map(o=>`  - ${o[0]}: ${o[1]}`),'','HOW I’LL KNOW IT WORKED:',...T.signs.map(t=>'  - '+t),'',`REVIEW ON: ${P.review}`,...(P.pro?['','Note: please talk to a qualified professional about the health, money or legal parts of this.']:[]),...(appLink()?['','Find your own root cause: '+appLink()]:[])].join('\n')}
 
 function render(){app.innerHTML=(V[s.screen]||V.home)();addVoice();const f=document.getElementById('f');if(f&&s.screen!=='chain'&&matchMedia('(min-width:700px)').matches)f.focus({preventScroll:true})}
 const val=()=>{const f=document.getElementById('f');return f?f.value.trim():''};
@@ -376,6 +428,7 @@ app.addEventListener('click',e=>{
   whyStop:()=>{const v=val();if(!need(v))return;s.whys[s.w]=v;s.whys=s.whys.slice(0,s.w+1);s.root='';go('chain')},
   notQuite:()=>{document.getElementById('branch').innerHTML=`<div class="box in" style="margin-top:16px"><h3>Let’s explore another path</h3><p class="small mute">Pick the answer that feels weakest or least true, and we’ll ask “why” again from there.</p><div class="chips">${s.whys.map((w,i)=>`<button type="button" class="chip" data-back="${i}">Redo from Why ${i+1}</button>`).join('')}</div></div>`},
   makePlan:()=>{const v=val();if(!need(v))return;s.root=v;const h=load(KEY_HIST,[]).filter(x=>x.id!==s.id);const rec=Object.assign({},s);delete rec.screen;h.unshift(rec);save(KEY_HIST,h.slice(0,20));go('plan')},
+  share:()=>{const txt=planText(s);if(navigator.share){navigator.share({title:'My action plan',text:txt}).catch(e=>{if(!e||e.name!=='AbortError')document.querySelector('[data-a=copy]').click()})}else{toast('Use WhatsApp, Email or Copy on this device');document.querySelector('[data-a=copy]').click()}},
   copy:()=>{const txt=planText(s);const show=()=>{const c=document.getElementById('copybox');c.value=txt;c.style.display='block';c.select();toast('Select all and copy the text below')};
     try{navigator.clipboard.writeText(txt).then(()=>toast('Plan copied. Paste it anywhere.'),show)}catch(err){show()}}
   }[a]||(()=>{}))();
